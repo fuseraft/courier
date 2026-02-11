@@ -1,0 +1,132 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:courier.ViewModels"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        xmlns:converters="using:courier.Converters"
+        x:Class="courier.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="Courier">
+
+    <Design.DataContext>
+        <vm:MainViewModel />
+    </Design.DataContext>
+
+    <Grid RowDefinitions="Auto,*" Margin="10">
+        <Grid Grid.Row="0" ColumnDefinitions="*, Auto, Auto" Margin="0,0,0,10">            
+            <TextBox Grid.Column="0"
+                    Text="{Binding Url}"
+                    Watermark="Enter URL (e.g., https://api.example.com)"
+                    VerticalContentAlignment="Center" />
+
+            <ComboBox Grid.Column="1"
+                    ItemsSource="{Binding Methods}"
+                    SelectedItem="{Binding SelectedMethod}"
+                    Width="110"
+                    Margin="12,0,8,0"
+                    VerticalContentAlignment="Center" />
+
+            <Button Grid.Column="2"
+                    Command="{Binding SendCommand}"
+                    Content="Send Request"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    MinWidth="110" />
+        </Grid>
+
+        <TabControl Grid.Row="1"
+                    Margin="0"
+                    Padding="0"
+                    VerticalAlignment="Stretch"
+                    HorizontalAlignment="Stretch"><TabItem Header="Request">
+            <Grid RowDefinitions="Auto, Auto, *" 
+                VerticalAlignment="Stretch"
+                HorizontalAlignment="Stretch">
+
+                <StackPanel Grid.Row="0" 
+                            Orientation="Horizontal" 
+                            Margin="0,0,0,10">
+                    <Button Command="{Binding AddHeaderCommand}" Content="Add Header" />
+                    <Button Command="{Binding RemoveHeaderCommand}"
+                            CommandParameter="{Binding SelectedHeader}"
+                            Content="Remove Selected"
+                            Margin="10,0,0,0"
+                            IsEnabled="{Binding !!SelectedHeader}" />
+                </StackPanel>
+
+                <DataGrid Grid.Row="1"
+                        ItemsSource="{Binding RequestHeaders}"
+                        SelectedItem="{Binding SelectedHeader}"
+                        AutoGenerateColumns="False"
+                        MaxHeight="180"
+                        Margin="0,0,0,10"
+                        VerticalAlignment="Stretch"
+                        HorizontalAlignment="Stretch"
+                        GridLinesVisibility="All">
+
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Key"   Binding="{Binding Key}"   Width="*" />
+                        <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <TextBox Grid.Row="2"
+                        Text="{Binding RequestBody}"
+                        AcceptsReturn="True"
+                        TextWrapping="Wrap"
+                        VerticalAlignment="Stretch"
+                        HorizontalAlignment="Stretch"
+                        MinHeight="120"
+                        Watermark="Request Body (JSON, etc.)" />
+            </Grid>
+        </TabItem>
+
+            <TabItem Header="Response">
+                <Grid RowDefinitions="Auto, Auto, *" 
+                    VerticalAlignment="Stretch"
+                    HorizontalAlignment="Stretch">
+
+                    <!-- Status -->
+                    <Border Grid.Row="0"
+                            Background="{DynamicResource SystemControlBackgroundChromeMediumBrush}"
+                            CornerRadius="4"
+                            Padding="12,8"
+                            Margin="0,0,0,8">
+                        <TextBlock Text="{Binding StatusText}"
+                                FontSize="14"
+                                FontWeight="SemiBold"
+                                VerticalAlignment="Center"
+                                Foreground="{Binding IsSuccessStatus}" />
+                    </Border>
+
+                    <!-- Headers -->
+                    <DataGrid Grid.Row="1"
+                            ItemsSource="{Binding ResponseHeaders}"
+                            AutoGenerateColumns="False"
+                            Margin="0,0,0,10"
+                            MaxHeight="180"
+                            VerticalAlignment="Stretch"
+                            HorizontalAlignment="Stretch"
+                            GridLinesVisibility="All">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Key"   Binding="{Binding Key}"   Width="*" IsReadOnly="True" />
+                            <DataGridTextColumn Header="Value" Binding="{Binding Value}" Width="*" IsReadOnly="True" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <TextBox Grid.Row="2"
+                            Text="{Binding ResponseBody}"
+                            AcceptsReturn="True"
+                            TextWrapping="Wrap"
+                            IsReadOnly="True"
+                            VerticalAlignment="Stretch"
+                            HorizontalAlignment="Stretch"
+                            MinHeight="140"
+                            Watermark="Response Body" />
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</Window>
